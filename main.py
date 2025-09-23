@@ -1,3 +1,5 @@
+from dotenv import load_dotenv
+load_dotenv()
 import logging
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InputMediaPhoto
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, ConversationHandler
