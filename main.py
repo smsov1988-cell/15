@@ -1,11 +1,13 @@
+import os
 from dotenv import load_dotenv
-load_dotenv()
+
+load_dotenv()  # Загружаем переменные из .env
+TOKEN = os.getenv("BOT_TOKEN")
 
 import logging
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InputMediaPhoto
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, ConversationHandler
 from datetime import datetime, timedelta
-import os
 import sqlite3
 
 
