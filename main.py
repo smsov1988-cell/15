@@ -3,6 +3,8 @@ from dotenv import load_dotenv
 
 load_dotenv()  # Загружаем переменные из .env
 TOKEN = os.getenv("BOT_TOKEN")
+print("Загруженный токен:", TOKEN)
+
 
 import logging
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InputMediaPhoto
