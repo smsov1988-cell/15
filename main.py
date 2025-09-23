@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 
 load_dotenv()  # Загружаем переменные из .env
 TOKEN = os.getenv("BOT_TOKEN")
-print("Загруженный токен:", TOKEN)
+print("TOKEN:", repr(TOKEN))  # ← вот сюда вставь
 
 
 import logging
