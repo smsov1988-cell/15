@@ -1,11 +1,13 @@
 from dotenv import load_dotenv
 load_dotenv()
+
 import logging
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InputMediaPhoto
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, ConversationHandler
 from datetime import datetime, timedelta
 import os
 import sqlite3
+
 
 # --- Константы ---
 ADMIN_ID = 1096343848
