@@ -1,21 +1,13 @@
-import os
-from dotenv import load_dotenv
-
-load_dotenv()  # Загружаем переменные из .env
-TOKEN = os.getenv("BOT_TOKEN")
-print("TOKEN:", repr(TOKEN))  # ← вот сюда вставь
-
-
 import logging
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InputMediaPhoto
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, ConversationHandler
 from datetime import datetime, timedelta
+import os
 import sqlite3
-
 
 # --- Константы ---
 ADMIN_ID = 1096343848
-TOKEN = os.getenv("BOT_TOKEN")
+TOKEN = "8247884576:AAH9toKuJIc8V33vJ4Z304RmlEEGgPrrhaA"
 
 # --- Состояния FSM ---
 TEXT, PHOTO = range(2)
@@ -49,9 +41,9 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     conn.commit()
 
     if role == 'admin':
-        buttons = [["➕ Добавить задание", "📊 Отчёты"]]
+        buttons = [["\u2795 Добавить задание", "\ud83d\udcca Отчёты"]]
     else:
-        buttons = [["📥 Получить задание", "📝 Отправить отчёт"], ["🧮 Мои баллы"]]
+        buttons = [["\ud83d\udce5 Получить задание", "\ud83d\udcdd Отправить отчёт"], ["\ud83e\udd6e Мои баллы"]]
 
     reply_markup = ReplyKeyboardMarkup(buttons, resize_keyboard=True)
     await update.message.reply_text(f"Привет, {user.full_name}!", reply_markup=reply_markup)
@@ -74,7 +66,7 @@ async def add_task(update: Update, context: ContextTypes.DEFAULT_TYPE):
         conn.commit()
         await update.message.reply_text("Задание добавлено.")
         try:
-            await context.bot.send_message(user_id, f"📌 Новое задание: {description}\nСложность: {level}\nУ тебя есть 6 часов на выполнение!")
+            await context.bot.send_message(user_id, f"\ud83d\udccc Новое задание: {description}\nСложность: {level}\nУ тебя есть 6 часов на выполнение!")
         except:
             await update.message.reply_text("Не удалось отправить задание пользователю.")
     except:
@@ -86,11 +78,11 @@ async def get_task(update: Update, context: ContextTypes.DEFAULT_TYPE):
     c.execute("SELECT description, level, timestamp FROM tasks WHERE user_id = ? AND completed = 0", (user_id,))
     row = c.fetchone()
     if not row:
-        await update.message.reply_text("📭 Заданий пока нет.")
+        await update.message.reply_text("\ud83d\udced Заданий пока нет.")
         return
     description, level, timestamp = row
     deadline = datetime.fromisoformat(timestamp) + timedelta(hours=6)
-    await update.message.reply_text(f"📌 Твоё задание:\n{description}\nСложность: {level}\nСдать до: {deadline.strftime('%H:%M %d.%m.%Y')}")
+    await update.message.reply_text(f"\ud83d\udccc Твоё задание:\n{description}\nСложность: {level}\nСдать до: {deadline.strftime('%H:%M %d.%m.%Y')}")
 
 # --- Отправка отчёта ---
 async def start_report(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -116,7 +108,7 @@ async def get_report_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
               (report_text, photo_id, user_id))
     conn.commit()
     await update.message.reply_text("Отчёт принят! Ожидай оценки.")
-    await context.bot.send_message(ADMIN_ID, f"📥 Отчёт от {update.effective_user.full_name} ({user_id})\nТекст: {report_text}")
+    await context.bot.send_message(ADMIN_ID, f"\ud83d\udce5 Отчёт от {update.effective_user.full_name} ({user_id})\nТекст: {report_text}")
     return ConversationHandler.END
 
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -129,7 +121,7 @@ async def my_points(update: Update, context: ContextTypes.DEFAULT_TYPE):
     c.execute("SELECT level FROM tasks WHERE user_id = ? AND completed = 1", (user_id,))
     levels = c.fetchall()
     points = sum({1: 5, 2: 10, 3: 20, 4: 30, 5: 100}[lvl[0]] for lvl in levels)
-    await update.message.reply_text(f"🏅 У тебя {points} баллов")
+    await update.message.reply_text(f"\ud83c\udfc5 У тебя {points} баллов")
 
 # --- Проверка просроченных заданий ---
 async def check_deadlines(context: ContextTypes.DEFAULT_TYPE):
@@ -139,8 +131,8 @@ async def check_deadlines(context: ContextTypes.DEFAULT_TYPE):
         task_id, user_id, description, timestamp = row
         deadline = datetime.fromisoformat(timestamp) + timedelta(hours=6)
         if now > deadline:
-            await context.bot.send_message(user_id, f"⏰ Время на задание истекло: {description}")
-            await context.bot.send_message(ADMIN_ID, f"⚠️ Пользователь {user_id} просрочил задание: {description}")
+            await context.bot.send_message(user_id, f"\u23f0 Время на задание истекло: {description}")
+            await context.bot.send_message(ADMIN_ID, f"\u26a0\ufe0f Пользователь {user_id} просрочил задание: {description}")
             c.execute("UPDATE tasks SET completed = 1 WHERE id = ?", (task_id,))
             conn.commit()
 
@@ -149,13 +141,13 @@ def main():
     app = Application.builder().token(TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(MessageHandler(filters.Regex("^➕ Добавить задание$"), add_task_prompt))
-    app.add_handler(MessageHandler(filters.Regex("^\d+\|.+\|[1-5]$"), add_task))
-    app.add_handler(MessageHandler(filters.Regex("^📥 Получить задание$"), get_task))
-    app.add_handler(MessageHandler(filters.Regex("^🧮 Мои баллы$"), my_points))
+    app.add_handler(MessageHandler(filters.Regex("^\u2795 Добавить задание$"), add_task_prompt))
+    app.add_handler(MessageHandler(filters.Regex("^\\d+\|.+\|[1-5]$"), add_task))
+    app.add_handler(MessageHandler(filters.Regex("^\ud83d\udce5 Получить задание$"), get_task))
+    app.add_handler(MessageHandler(filters.Regex("^\ud83e\udd6e Мои баллы$"), my_points))
 
     conv_handler = ConversationHandler(
-        entry_points=[MessageHandler(filters.Regex("^📝 Отправить отчёт$"), start_report)],
+        entry_points=[MessageHandler(filters.Regex("^\ud83d\udcdd Отправить отчёт$"), start_report)],
         states={
             TEXT: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_report_text)],
             PHOTO: [MessageHandler(filters.PHOTO, get_report_photo)],
